@@ -68,7 +68,8 @@ function focusRegion() {
         symbols.replaceChildren();
         for (const [field, label] of [['flag_url', 'Флаг'], ['coat_url', 'Герб']]) {
             const url = properties[field];
-            const original = url.replace(/\/thumb\/(.+)\/\d+px-[^/]+$/, '/$1');
+            const original = url.replace('://thumb.wikimedia.org/', '://upload.wikimedia.org/')
+                .replace(/\/thumb\/(.+)\/\d+px-[^/]+$/, '/$1');
             const image = new Image();
             image.alt = label;
             image.referrerPolicy = 'no-referrer';
