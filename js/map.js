@@ -154,24 +154,35 @@ function updateMap() {
         item.append(swatch, label);
         return item;
     }));
-    map.invalidateSize();
 }
 
 const bounds = regions.getBounds();
-function showFullMap() {
-    clearCard();
+let overview;
+
+function fitOverview() {
     map.invalidateSize();
     map.fitBounds(bounds, { padding: [14, 14], animate: false });
+    overview = { zoom: map.getZoom(), center: map.getCenter() };
 }
 
 periodSelect.addEventListener('change', updateMap);
-document.querySelector('#reset-view').addEventListener('click', showFullMap);
+document.querySelector('#reset-view').addEventListener('click', () => {
+    clearCard();
+    fitOverview();
+});
 closeButton.addEventListener('click', clearCard);
 map.on('click', clearCard);
 document.addEventListener('keydown', event => {
     if (event.key === 'Escape') clearCard();
 });
-new ResizeObserver(() => map.invalidateSize()).observe(map.getContainer());
-
 updateMap();
-showFullMap();
+fitOverview();
+new ResizeObserver(() => {
+    const zoom = map.getZoom();
+    const distance = map.project(map.getCenter()).distanceTo(map.project(overview.center));
+    if (zoom === overview.zoom && distance <= 1) {
+        fitOverview();
+    } else {
+        map.invalidateSize();
+    }
+}).observe(map.getContainer());
